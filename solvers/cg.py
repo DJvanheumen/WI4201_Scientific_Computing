@@ -1,8 +1,8 @@
-"""Conjugate gradient (eq. 38-42) and preconditioned conjugate gradient (eq. 55-60)."""
+"""Conjugate gradient and preconditioned conjugate gradient (Section 1.5, algorithms as in the lecture notes)."""
 
 import numpy as np
 
-from tools.plotting import plot_convergence_history, plot_two_convergence_histories, plot_iterations_and_time
+from tools.plotting import plot_iterations_and_time, plot_two_convergence_histories
 from tools.timing import timed
 
 from .discretization import discretization_function
@@ -10,7 +10,11 @@ from .ssor import GaussSeidelSplitting_function, SSOR_preconditioner
 
 
 def PCG_function(Ah, fh, u0, tol, maxit, M_inv):
-    """Run PCG with preconditioner r -> M_inv(r); return u, k and the relative residual history."""
+    """Run PCG with preconditioner r -> M_inv(r); return u, k and the relative residual history.
+
+    The stopping test and the history use the residual r^k = fh - Ah u^k (assignment eq. (3)),
+    not the preconditioned residual; r^k is updated recursively as in the lecture notes.
+    """
 
     # initialization
     u = u0.copy()
@@ -28,16 +32,16 @@ def PCG_function(Ah, fh, u0, tol, maxit, M_inv):
         # iteration counter
         k += 1
 
-        # preconditioning, eq. (55)
+        # preconditioning z^(k-1) = M^{-1} r^(k-1)
         z = M_inv(r)
         rTz_new = r @ z
 
-        # search direction, eq. (56)-(57)
+        # search direction p^k = z^(k-1) + beta_k p^(k-1)
         beta = rTz_new / rTz_old
         p = z + beta * p
         rTz_old = rTz_new
 
-        # updates, eq. (58)-(60)
+        # step length alpha_k and updates of the iterate and the residual
         Ap = Ah @ p
         alpha = rTz_old / (p @ Ap)
         u += alpha * p
@@ -49,12 +53,12 @@ def PCG_function(Ah, fh, u0, tol, maxit, M_inv):
 
 
 def CG_function(Ah, fh, u0, tol, maxit):
-    """Run CG without preconditioning; PCG with M_inv = I reduces to eq. (38)-(42)."""
+    """Run CG without preconditioning: PCG with M^{-1} = I reduces to plain CG."""
     return PCG_function(Ah, fh, u0, tol, maxit, lambda r: r)
 
 
 def run(N_scenarios, omega, tol, maxit, Nruns_CPUtimes, figures_dir):
-    """Implementation 6: convergence history and computational cost of CG and SSOR-PCG.
+    """Section 2.6: convergence history and computational cost of CG and SSOR-PCG.
 
     Returns {'CG': {...}, 'SSOR-PCG': {...}} with 'K', 'time' and 'setup' per N, for the time scaling figure.
     """
@@ -98,13 +102,13 @@ def run(N_scenarios, omega, tol, maxit, Nruns_CPUtimes, figures_dir):
     print("\nCPUtimes_PCG:")
     print(CPUtimes_PCG)
 
-    # figures: K = O(n^{1/2} log n) and CPU time = O(n^{3/2} log n), eq. (47)
+    # figures: K = O(n^{1/2} log n) and CPU time = O(n^{3/2} log n), Section 1.5
     xdat1 = np.sqrt(n_scenarios) * np.log(n_scenarios)
     xdat2 = n_scenarios**(3/2) * np.log(n_scenarios)
 
-    # plot_convergence_history(relres_CG_hist, n_scenarios, tol, 'CG', figures_dir, 'cg_convergence')
-    # plot_convergence_history(relres_PCG_hist, n_scenarios, tol, 'SSOR-PCG', figures_dir, 'ssor_pcg_convergence')
-    plot_two_convergence_histories(relres_CG_hist, relres_PCG_hist, n_scenarios, tol, 'CG', 'SSOR-PCG', figures_dir, 'cg_pcg_convergence') # both CG and SSOR-PCG are plotted together for the report 
+    # CG and SSOR-PCG convergence histories side by side in one figure (Figure 4 of the report)
+    plot_two_convergence_histories(relres_CG_hist, relres_PCG_hist, n_scenarios, tol, 'CG', 'SSOR-PCG',
+                                   figures_dir, 'cg_pcg_convergence')
     plot_iterations_and_time(xdat1, NumberIterations_CG, r'$n^{1/2} \log n$',
                              xdat2, CPUtimes_CG, r'$n^{3/2} \log n$',
                              'CG', figures_dir, 'cg_cost')

@@ -1,6 +1,8 @@
 # WI4201_Scientific_Computing
 Here is the code that is related to the group assignment for [WI4201] Scientific Computing
 
+This README is for the team (cloning, setup, working on the code). The instructions for the instructors, which go into the submitted zip, are in [README_instructors.md](README_instructors.md).
+
 ## Installation
 
 ### Prerequisites
@@ -71,7 +73,7 @@ python main.py
 
 This runs all experiments of the assignment in order and prints the results (iteration counts, CPU times, residual ratios, convergence orders). No windows open and no input is needed: the figures are saved as PNG in `figures/`, which is created if it does not exist.
 
-With the default settings (problem sizes $N = 40, 80, 120, 160, 200$ and one timing run per measurement) it takes about one minute, two thirds of which is SSOR. Every timing run more adds roughly the same again, so 5 timing runs take about 4 minutes.
+With the default settings (problem sizes $N = 40, 80, 120, 160, 200$ and one timing run per measurement) it takes about one minute, two thirds of which is SSOR. Every timing run more adds roughly the same again, so the 7 timing runs used for the report take about 6 minutes.
 
 ## Code structure
 
@@ -105,7 +107,8 @@ The code runs single-threaded: `main.py` limits the linear algebra library (BLAS
 | File | Contents |
 |---|---|
 | `discretization_error.png` | error against $h$, with an $\mathcal{O}(h^2)$ reference line |
-| `ssor_convergence.png`, `cg_convergence.png`, `ssor_pcg_convergence.png` | relative residual against iteration number, for each $n$ |
+| `ssor_convergence.png` | SSOR relative residual against iteration number, for each $n$ |
+| `cg_pcg_convergence.png` | CG and SSOR-PCG relative residual against iteration number, for each $n$, side by side |
 | `ssor_cost.png`, `cg_cost.png`, `ssor_pcg_cost.png` | iterations and CPU time against the predicted complexity, with a linear fit |
 | `as_pcg_overlap.png` | AS-PCG iterations, setup time and PCG time against the overlap $l$, for each $p$ |
 | `method_comparison.png` | residual histories of CG, SSOR-PCG and AS-PCG at one $N$, and of AS-PCG for each $l$ |
@@ -121,7 +124,3 @@ python -m solvers.ssor
 ```
 
 (or `solvers.discretization`, `solvers.cg`, `solvers.additive_schwarz`). This uses the parameter values in the `if __name__ == "__main__":` block at the bottom of that module, so you can change them while working on that part without touching `main.py`. The results for the report come from `main.py`.
-
-## MATLAB code
-
-The original MATLAB scripts are in [matlab/](matlab/). To run them, open MATLAB in that folder and run `SCRIPT1_Discretization` (or one of the other scripts).

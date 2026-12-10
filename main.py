@@ -31,29 +31,29 @@ FIGURES_DIR = Path(__file__).resolve().parent / "figures"
 # ----------------------------------------------------------------------------
 # Settings shared by all iterative methods
 # ----------------------------------------------------------------------------
-tol = 1e-10            # stopping criterion ||r^k||_2 / ||f^h||_2 <= tol, eq. (4)
+tol = 1e-10            # stopping criterion ||r^k||_2 / ||f^h||_2 <= tol (assignment eq. (3))
 maxit = 20000          # maximum number of iterations (SSOR needs 11320 at N = 200)
 omega = 1.5            # SSOR relaxation parameter
-Nruns_CPUtimes = 1     # CPU time is the median over this many runs
+Nruns_CPUtimes = 1     # CPU time is the median over this many runs; the report used 7 (about 6 min)
 
 # ----------------------------------------------------------------------------
-# Implementation 2: discretization error
+# Discretization error (report Section 2.2)
 # ----------------------------------------------------------------------------
 q_scenarios = np.arange(2, 9)              # N = 2^q
 
 # ----------------------------------------------------------------------------
-# Implementation 3-6: SSOR, CG and SSOR-PCG
+# SSOR, CG and SSOR-PCG (report Sections 2.3-2.6)
 # ----------------------------------------------------------------------------
-N_scenarios = np.array([40, 80, 120, 160, 200])   # number of subintervals per direction
-Nasympt = 5                                # SSOR: number of final iterations for the residual ratios
+N_scenarios = np.array([40, 80, 120, 160, 200])     # number of subintervals per direction
+Nasympt = 5                                         # SSOR: number of final iterations for the residual ratios
 
 # ----------------------------------------------------------------------------
-# Implementation 8: AS-PCG
+# AS-PCG (report Sections 2.7-2.9)
 # ----------------------------------------------------------------------------
 N_AS = N_scenarios[-1]                     # mesh size, p should divide N_AS
 p_scenarios = [2, 4, 8, 10, 20]            # number of subdomains
 l_scenarios = [0, 1, 2, 4, 10]             # overlap (grid layers), l = 0 is required by the assignment
-p_compare, l_compare = 4, 10               # AS-PCG settings for the comparison with CG and SSOR-PCG, 8(d)
+p_compare, l_compare = 2, 10               # AS-PCG settings for the comparison with CG and SSOR-PCG (Table 4)
 
 
 def main():
